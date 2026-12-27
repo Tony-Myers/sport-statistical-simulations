@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Effect Size Translator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
 <style>
 /* Layout concept: a lab-bench instrument. Controls on the left like a test protocol, the live figure on the right,
    short "what to notice" prompts underneath. One condensed athletic display face for names and numbers that matter. */
@@ -153,18 +153,37 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 }
 
 </style>
+<link rel="stylesheet" href="assets/chapter-style.css">
+<style>
+/* scale switch: sprint times or the chapter's questionnaire scores */
+[hidden] { display: none !important; }
+.scale { display: grid; gap: 6px; }
+.scale .k { font-size: .92rem; font-weight: 700; }
+.scale .btns button { flex: 1 1 8rem; font-size: .88rem; padding: 6px 10px; }
+.scale button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.scaleview { display: grid; gap: 12px; }
+</style>
 </head>
 <body data-app="effect">
 <div class="wrap">
-<section class="intro">
+<section class="intro has-photo">
   <p class="eyebrow">Effect sizes</p>
   <h1>Effect sizes</h1>
+  <figure class="photo" style="--focus: 50% 45%"><div class="frame"><img src="assets/img/sprint-final.webp" alt="AI-generated illustration: sprinters racing on a track" loading="eager" decoding="async"></div><figcaption>An illustration of sprint performance. The simulated groups compare 20 m sprint times, not these competitors.</figcaption></figure>
   <p class="lead">An intervention group sprints 20 m faster on average than a control group. How big is that difference? Here one result is expressed five ways: in seconds, in standard deviations (Cohen’s d), and as three “common language” percentages. The curves show how individual athletes’ times are spread in each group.</p>
 </section>
 
 <div class="bench">
   <div class="panel controls">
     <h2>Set up</h2>
+    <div class="scale" role="group" aria-labelledby="scaleLabel">
+      <span class="k" id="scaleLabel">Example</span>
+      <div class="btns">
+        <button type="button" id="toSprint" aria-pressed="true">Sprint times</button>
+        <button type="button" id="toScore" aria-pressed="false">Questionnaire scores (chapter)</button>
+      </div>
+    </div>
+    <div class="scaleview" id="sprintView">
     <fieldset>
       <legend>20 m sprint times</legend>
       <div class="ctl">
@@ -190,22 +209,54 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
       <button type="button" data-d="0.2">d = 0.2</button>
       <button type="button" data-d="0.5">d = 0.5</button>
       <button type="button" data-d="0.8">d = 0.8</button>
-      <button type="button" data-d="1.11" data-n="10">d = 1.11, 10 per group</button>
     </div>
-    <p class="hint">The last preset is equivalent to the chapter’s worked example. It has the same Cohen’s d and group size (d = 1.11, 10 per group), shown here as a 0.111 s difference in sprint times with a pooled SD of 0.1 s. The chapter’s own values are questionnaire scores (a mean difference of 2, SDs of 1.9 and 1.7), so they cannot be entered here.</p>
+    </div>
+    <div class="scaleview" id="scoreView" hidden>
+    <fieldset>
+      <legend>Questionnaire scores</legend>
+      <div class="ctl">
+        <label for="qc">Control group mean (points)</label>
+        <div class="pair"><input type="range" id="qc" min="5" max="15" step="0.1" value="10"><input type="number" id="qc-n" min="5" max="15" step="0.1" aria-label="Control mean score, number"></div>
+      </div>
+      <div class="ctl">
+        <label for="qe">Experimental group mean (points)</label>
+        <div class="pair"><input type="range" id="qe" min="5" max="15" step="0.1" value="8"><input type="number" id="qe-n" min="5" max="15" step="0.1" aria-label="Experimental mean score, number"></div>
+        <p class="hint">The chapter reports only the difference of 2 points. The means of 10 and 8 are illustrative; only the difference between them affects d.</p>
+      </div>
+      <div class="ctl">
+        <label for="s1">Control group SD (points)</label>
+        <div class="pair"><input type="range" id="s1" min="1" max="4" step="0.1" value="1.9"><input type="number" id="s1-n" min="1" max="4" step="0.1" aria-label="Control SD, number"></div>
+      </div>
+      <div class="ctl">
+        <label for="s2">Experimental group SD (points)</label>
+        <div class="pair"><input type="range" id="s2" min="1" max="4" step="0.1" value="1.7"><input type="number" id="s2-n" min="1" max="4" step="0.1" aria-label="Experimental SD, number"></div>
+        <p class="hint" id="pooled"></p>
+      </div>
+      <div class="ctl">
+        <label for="qn">Participants per group</label>
+        <div class="pair"><input type="range" id="qn" min="3" max="200" step="1" value="10"><input type="number" id="qn-n" min="3" max="200" step="1" aria-label="Participants per group, number"></div>
+        <p class="hint">Affects only the confidence intervals, not the effect sizes themselves.</p>
+      </div>
+    </fieldset>
+    <div class="presets" role="group" aria-label="Chapter example">
+      <button type="button" id="chapterReset">Reset to chapter example</button>
+      <button type="button" id="sameD">Show this d in sprint times</button>
+    </div>
+    <p class="hint">This is the chapter’s worked example: negative perfectionistic concerns in 20 participants, 10 per group. Lower scores are better, so d is positive when the experimental group scores lower.</p>
+    </div>
   </div>
 
   <div class="figure panel">
     <div class="legend" aria-hidden="true">
       <span><i class="swatch" style="border-color: var(--s1)"></i>Control group</span>
-      <span><i class="swatch" style="border-color: var(--s2)"></i>Intervention group</span>
+      <span><i class="swatch" style="border-color: var(--s2)"></i><span id="legG2">Intervention group</span></span>
       <span><i class="swatch dash" style="border-color: var(--ink)"></i>Group means</span>
     </div>
     <div id="chart"></div>
     <div class="readouts">
       <div class="readout"><div class="k">Raw difference</div><div class="v" id="rRaw">–</div><div class="u" id="rRawPct">&nbsp;</div></div>
       <div class="readout"><div class="k">Cohen’s d</div><div class="v" id="rD">–</div><div class="u" id="rDci">&nbsp;</div></div>
-      <div class="readout s2"><div class="k">Cohen’s U3</div><div class="v" id="rU3">–</div><div class="u">of control athletes are slower than the average intervention athlete</div></div>
+      <div class="readout s2"><div class="k">Cohen’s U3</div><div class="v" id="rU3">–</div><div class="u" id="rU3u">of control athletes are slower than the average intervention athlete</div></div>
       <div class="readout"><div class="k">Overlap</div><div class="v" id="rOvl">–</div><div class="u">of the two distributions overlap</div></div>
       <div class="readout s2"><div class="k">Probability of superiority</div><div class="v" id="rPs">–</div><div class="u" id="rPsCi">&nbsp;</div></div>
     </div>
@@ -220,18 +271,21 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
       <li>Keep the means fixed and change the SD. The raw difference stays the same, but d and the percentages change: the same 0.05 s matters more in a squad whose times hardly vary.</li>
       <li>Even at d = 0.8, the two groups overlap a great deal. Many control athletes are faster than many intervention athletes.</li>
       <li>Change the number of athletes. The effect sizes do not move, but their confidence intervals do. With 10 per group, the interval for d = 1.11 runs from about 0.15 to 2.04.</li>
+      <li>Switch to the questionnaire example, then choose “Show this d in sprint times”. The units and the raw difference change, but d, its confidence interval and the percentages stay the same (apart from rounding). That is what “standardised” means.</li>
       <li>Cohen offered his labels (0.2 small, 0.5 medium, 0.8 large) for behavioural science, and only for when nothing better is known. Whether 0.05 s matters depends on the sport and the athletes: in a 100 m final it is huge.</li>
     </ol>
   </section>
   <section>
     <h2>How it works</h2>
-    <p>Both groups’ times are assumed to be normally distributed with the same SD.</p>
+    <p>Both groups’ values are assumed to be normally distributed with the same SD. For the sprint times you set that SD directly. For the questionnaire scores it is pooled from the two group SDs.</p>
     <div class="math">raw difference = control mean − intervention mean
+pooled SD = √((SD₁² + SD₂²) / 2)   for equal group sizes
 d       = raw difference / pooled SD
 U3      = Φ(d)            Φ = standard normal cumulative probability
 overlap = 2 Φ(−|d| / 2)
 PS      = Φ(d / √2)       chance a random intervention athlete
                           is faster than a random control athlete</div>
+    <p>In the questionnaire example, “intervention” is the experimental group and “faster” becomes “scores lower”. The curves are drawn with each group’s own SD, but U3 and the overlap are calculated from the pooled SD, as in the chapter.</p>
     <details>
       <summary>The confidence intervals</summary>
       <p>The interval for d is exact: it inverts the noncentral t distribution, as packages such as MBESS and effectsize do. The interval for the probability of superiority is obtained by converting the two limits of d. Both assume the normal model above. With small groups, Hedges’ g (d multiplied by a small-sample correction) is slightly smaller than d.</p>
@@ -243,7 +297,7 @@ PS      = Φ(d / √2)       chance a random intervention athlete
   </section>
 </div>
 
-<footer class="credit"><p>Built to accompany Myers, T., Gallagher, I. J., &amp; Reading, J. <em>Understanding quantitative analysis in sport and exercise science: concepts, tools and approaches.</em> In E. Dolan &amp; J. Steele (Eds.), <em>Research Methods in Sport and Exercise Science: An Open-Access Primer.</em> Society for Transparency, Openness and Replication in Kinesiology.</p><p>Everything runs in your browser. Nothing you enter is saved or sent anywhere. The examples use realistic but invented numbers.</p></footer>
+<footer class="credit"><p>Built to accompany Myers, T., Gallagher, I. J., &amp; Reading, J. <em>Understanding quantitative analysis in sport and exercise science: concepts, tools and approaches.</em> In E. Dolan &amp; J. Steele (Eds.), <em>Research Methods in Sport and Exercise Science: An Open-Access Primer.</em> Society for Transparency, Openness and Replication in Kinesiology.</p><p>Everything runs in your browser. Inputs stay in this browser session; observation notes are saved only if you choose Download. The examples use realistic but invented numbers.</p><p class="chapter-note">Images are AI-generated illustrations for teaching, created with Gemini on 14–15 October 2026. They do not document actual studies or imply endorsement by any athlete, team, manufacturer or sporting organisation.</p></footer>
 </div>
 <script>
 /* Shared maths for the chapter apps. Plain JavaScript, no dependencies.
@@ -450,7 +504,7 @@ PS      = Φ(d / √2)       chance a random intervention athlete
     num.addEventListener('change', () => {
       let v = parseFloat(num.value);
       if (!Number.isFinite(v)) v = parseFloat(range.value);
-      v = clamp(v); num.value = v; range.value = v; onChange();
+      v = clamp(v); range.value = v; num.value = range.value; onChange();
     });
     num.value = range.value;
     return {
@@ -630,43 +684,55 @@ PS      = Φ(d / √2)       chance a random intervention athlete
   'use strict';
   const S = window.Stats, U = window.UI, $ = U.$;
   const mc = U.bindPair('mc', update), mi = U.bindPair('mi', update), sd = U.bindPair('sd', update), np = U.bindPair('np', update);
+  // questionnaire scores: the chapter's worked example
+  const qc = U.bindPair('qc', update), qe = U.bindPair('qe', update), s1 = U.bindPair('s1', update), s2 = U.bindPair('s2', update), qn = U.bindPair('qn', update);
+  let scores = false;   // false = sprint times, true = questionnaire scores
+  // means and SDs of the example on show (a = control, b = intervention or experimental)
+  function groups() {
+    if (!scores) return { a: mc.get(), b: mi.get(), sa: sd.get(), sb: sd.get(), pooled: sd.get(), n: np.get() };
+    return { a: qc.get(), b: qe.get(), sa: s1.get(), sb: s2.get(), pooled: Math.sqrt((s1.get() ** 2 + s2.get() ** 2) / 2), n: qn.get() };
+  }
 
   function model() {
-    const raw = mc.get() - mi.get(), d = raw / sd.get(), n = np.get();
+    const G = groups(), raw = G.a - G.b, d = raw / G.pooled, n = G.n;
     const ci = S.dConfidenceInterval(d, n, n, 0.95);
     return { raw, d, n, ci, u3: S.normCdf(d), ovl: 2 * S.normCdf(-Math.abs(d) / 2), ps: S.normCdf(d / Math.SQRT2),
       psCi: [S.normCdf(ci[0] / Math.SQRT2), S.normCdf(ci[1] / Math.SQRT2)] };
   }
 
   const chart = U.chart($('#chart'), W => {
-    const s = sd.get(), a = mc.get(), b = mi.get();
-    const lo = Math.min(a, b) - 3.6 * s, hi = Math.max(a, b) + 3.6 * s;
+    const { a, b, sa, sb } = groups(), s = Math.max(sa, sb), peak = S.normPdf(0, 0, Math.min(sa, sb));
+    const unit = scores ? 'points' : 's', dp = scores ? 1 : 3;
+    const lo = scores ? Math.max(0, Math.min(a, b) - 3.6 * s) : Math.min(a, b) - 3.6 * s, hi = Math.max(a, b) + 3.6 * s;
     const xs = U.grid(lo, hi, 600);
-    const c = xs.map(x => [x, S.normPdf(x, a, s)]), i = xs.map(x => [x, S.normPdf(x, b, s)]);
-    const ymax = S.normPdf(0, 0, s) * 1.22;
+    const c = xs.map(x => [x, S.normPdf(x, a, sa)]), i = xs.map(x => [x, S.normPdf(x, b, sb)]);
+    const ymax = peak * 1.22;
     const left = Math.min(a, b), right = Math.max(a, b);
     return {
-      x: [lo, hi], y: [0, ymax], yTicks: false, xlabel: '20 m sprint time (s); faster to the left',
+      x: [lo, hi], y: [0, ymax], yTicks: false, xlabel: scores ? 'Questionnaire score (points); lower is better' : '20 m sprint time (s); faster to the left',
       layers: [
         { type: 'area', points: c, color: 'var(--s1)', opacity: 0.16 },
         { type: 'area', points: i, color: 'var(--s2)', opacity: 0.16 },
         { type: 'line', points: c, color: 'var(--s1)', width: 2.6 },
         { type: 'line', points: i, color: 'var(--s2)', width: 2.6 },
-        { type: 'vline', x: a, y0: 0, y1: S.normPdf(0, 0, s), color: 'var(--s1)', dash: true, width: 1.4 },
-        { type: 'vline', x: b, y0: 0, y1: S.normPdf(0, 0, s), color: 'var(--s2)', dash: true, width: 1.4 },
-        { type: 'segment', x0: left, x1: right, y0: S.normPdf(0, 0, s) * 1.08, y1: S.normPdf(0, 0, s) * 1.08, color: 'var(--ink)', width: 1.6 },
-        { type: 'text', x: (left + right) / 2, y: S.normPdf(0, 0, s) * 1.08, dy: -7, anchor: 'middle', text: `${U.fmt(Math.abs(a - b), 3)} s`, color: 'var(--ink)', size: 12.5 }
+        { type: 'vline', x: a, y0: 0, y1: S.normPdf(0, 0, sa), color: 'var(--s1)', dash: true, width: 1.4 },
+        { type: 'vline', x: b, y0: 0, y1: S.normPdf(0, 0, sb), color: 'var(--s2)', dash: true, width: 1.4 },
+        { type: 'segment', x0: left, x1: right, y0: peak * 1.08, y1: peak * 1.08, color: 'var(--ink)', width: 1.6 },
+        { type: 'text', x: (left + right) / 2, y: peak * 1.08, dy: -7, anchor: 'middle', text: `${U.fmt(Math.abs(a - b), dp)} ${unit}`, color: 'var(--ink)', size: 12.5 }
       ],
-      label: `Distributions of sprint times: control mean ${U.fmt(a, 3)} s, intervention mean ${U.fmt(b, 3)} s, SD ${U.fmt(s, 3)} s`,
+      label: scores ? `Distributions of questionnaire scores: control mean ${U.fmt(a, 1)}, SD ${U.fmt(sa, 1)}; experimental mean ${U.fmt(b, 1)}, SD ${U.fmt(sb, 1)}` : `Distributions of sprint times: control mean ${U.fmt(a, 3)} s, intervention mean ${U.fmt(b, 3)} s, SD ${U.fmt(s, 3)} s`,
       hover: x => ({
-        html: `${U.fmt(x, 3)} s<br>slower than this: control ${U.pct(1 - S.normCdf((x - a) / s), 0)}, intervention ${U.pct(1 - S.normCdf((x - b) / s), 0)}`,
-        dots: [{ x, y: S.normPdf(x, a, s), color: 'var(--s1)' }, { x, y: S.normPdf(x, b, s), color: 'var(--s2)' }]
+        html: scores ? `${U.fmt(x, 1)} points<br>higher than this: control ${U.pct(1 - S.normCdf((x - a) / sa), 0)}, experimental ${U.pct(1 - S.normCdf((x - b) / sb), 0)}` : `${U.fmt(x, 3)} s<br>slower than this: control ${U.pct(1 - S.normCdf((x - a) / s), 0)}, intervention ${U.pct(1 - S.normCdf((x - b) / s), 0)}`,
+        dots: [{ x, y: S.normPdf(x, a, sa), color: 'var(--s1)' }, { x, y: S.normPdf(x, b, sb), color: 'var(--s2)' }]
       })
     };
   });
 
   function update() {
     const M = model();
+    $('#legG2').textContent = scores ? 'Experimental group' : 'Intervention group';
+    if (scores) { showScores(M); chart.render(); return; }
+    $('#rU3u').textContent = 'of control athletes are slower than the average intervention athlete';
     const faster = M.raw >= 0 ? 'faster' : 'slower';
     $('#rRaw').textContent = `${U.fmt(Math.abs(M.raw), 3)} s`;
     $('#rRawPct').textContent = `intervention ${faster} by ${U.fmt(Math.abs(M.raw) / mc.get() * 100, 1)}% of the control mean`;
@@ -679,6 +745,38 @@ PS      = Φ(d / √2)       chance a random intervention athlete
     $('#statement').textContent = `The intervention group is ${U.fmt(Math.abs(M.raw), 3)} s ${faster} on average (d = ${U.fmt(M.d, 2)}). Pick one athlete at random from each group: the intervention athlete is faster ${U.pct(M.ps, 0)} of the time. If there were no difference, that would be 50%.`;
     chart.render();
   }
+
+  // readouts for the questionnaire example; one decimal place, to match the chapter
+  function showScores(M) {
+    const G = groups(), lower = M.raw >= 0 ? 'lower' : 'higher', size = U.fmt(Math.abs(M.raw), 1);
+    $('#pooled').textContent = `Pooled SD = √((${U.fmt(G.sa, 1)}² + ${U.fmt(G.sb, 1)}²) / 2) = ${U.fmt(G.pooled, 2)}`;
+    $('#rRaw').textContent = `${size} points`;
+    $('#rRawPct').textContent = `experimental group ${lower} than control`;
+    $('#rD').textContent = U.fmt(M.d, 2);
+    $('#rDci').textContent = `95% CI ${U.fmt(M.ci[0], 2)} to ${U.fmt(M.ci[1], 2)} (n = ${M.n} per group)`;
+    $('#rU3').textContent = U.pct(M.u3, 1);
+    $('#rU3u').textContent = 'of the control group score above the experimental group mean';
+    $('#rOvl').textContent = U.pct(M.ovl, 1);
+    $('#rPs').textContent = U.pct(M.ps, 1);
+    $('#rPsCi').textContent = `95% CI ${U.pct(M.psCi[0], 1)} to ${U.pct(M.psCi[1], 1)}; chance a random control participant scores higher than a random experimental participant`;
+    $('#statement').textContent = `The experimental group scores ${size} points ${lower} on average (d = ${U.fmt(M.d, 2)}). Pick one person at random from each group: the control participant has the higher score ${U.pct(M.ps, 1)} of the time. If there were no difference, that would be 50%. This is not the percentage of participants who benefited.`;
+    $('#sameD').disabled = M.d > 4 || M.d < -6;   // outside the sprint-time sliders
+  }
+
+  function setScale(toScores) {
+    scores = toScores;
+    $('#sprintView').hidden = scores; $('#scoreView').hidden = !scores;
+    $('#toSprint').setAttribute('aria-pressed', String(!scores)); $('#toScore').setAttribute('aria-pressed', String(scores));
+    update();
+  }
+  $('#toSprint').addEventListener('click', () => setScale(false));
+  $('#toScore').addEventListener('click', () => setScale(true));
+  $('#chapterReset').addEventListener('click', () => { qc.set(10); qe.set(8); s1.set(1.9); s2.set(1.7); qn.set(10); update(); });
+  $('#sameD').addEventListener('click', () => {
+    const M = model();
+    mc.set(3.2); sd.set(0.1); mi.set(+(3.2 - M.d * 0.1).toFixed(3)); np.set(M.n);
+    setScale(false); $('#toSprint').focus();
+  });
 
   document.querySelectorAll('[data-d]').forEach(btn => btn.addEventListener('click', () => {
     const d = Number(btn.dataset.d);
