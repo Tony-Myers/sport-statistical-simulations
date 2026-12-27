@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Effect Size Translator</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout concept: a lab-bench instrument. Controls on the left like a test protocol, the live figure on the right,
    short "what to notice" prompts underneath. One condensed athletic display face for names and numbers that matter. */
@@ -153,14 +153,12 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 }
 
 </style>
-<link rel="stylesheet" href="assets/chapter-style.css">
 </head>
 <body data-app="effect">
 <div class="wrap">
-<section class="intro has-photo">
+<section class="intro">
   <p class="eyebrow">Effect sizes</p>
   <h1>Effect sizes</h1>
-  <figure class="photo" style="--focus: 50% 45%"><div class="frame"><img src="assets/img/sprint-final.webp" alt="AI-generated illustration: sprinters racing on a track" loading="eager" decoding="async"></div><figcaption>An illustration of sprint performance. The simulated groups compare 20 m sprint times, not these competitors.</figcaption></figure>
   <p class="lead">An intervention group sprints 20 m faster on average than a control group. How big is that difference? Here one result is expressed five ways: in seconds, in standard deviations (Cohen’s d), and as three “common language” percentages. The curves show how individual athletes’ times are spread in each group.</p>
 </section>
 
@@ -192,9 +190,9 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
       <button type="button" data-d="0.2">d = 0.2</button>
       <button type="button" data-d="0.5">d = 0.5</button>
       <button type="button" data-d="0.8">d = 0.8</button>
-      <button type="button" data-d="1.08" data-n="10">d = 1.08, 10 per group</button>
+      <button type="button" data-d="1.11" data-n="10">d = 1.11, 10 per group</button>
     </div>
-    <p class="hint">The last preset matches the chapter’s worked example (d = 1.08, 20 participants), with sprint times standing in for questionnaire scores.</p>
+    <p class="hint">The last preset matches the chapter’s worked example (a mean difference of 2 with SDs of 1.9 and 1.7, giving d = 1.11 for 20 participants), with sprint times standing in for questionnaire scores.</p>
   </div>
 
   <div class="figure panel">
@@ -221,7 +219,7 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
     <ol>
       <li>Keep the means fixed and change the SD. The raw difference stays the same, but d and the percentages change: the same 0.05 s matters more in a squad whose times hardly vary.</li>
       <li>Even at d = 0.8, the two groups overlap a great deal. Many control athletes are faster than many intervention athletes.</li>
-      <li>Change the number of athletes. The effect sizes do not move, but their confidence intervals do. With 10 per group, the interval for d = 1.08 runs from about 0.1 to 2.0.</li>
+      <li>Change the number of athletes. The effect sizes do not move, but their confidence intervals do. With 10 per group, the interval for d = 1.11 runs from about 0.15 to 2.04.</li>
       <li>Cohen offered his labels (0.2 small, 0.5 medium, 0.8 large) for behavioural science, and only for when nothing better is known. Whether 0.05 s matters depends on the sport and the athletes: in a 100 m final it is huge.</li>
     </ol>
   </section>
@@ -245,7 +243,7 @@ PS      = Φ(d / √2)       chance a random intervention athlete
   </section>
 </div>
 
-<footer class="credit"><p>Built to accompany Myers, T., Gallagher, I. J., &amp; Reading, J. <em>Understanding quantitative analysis in sport and exercise science: concepts, tools and approaches.</em> In E. Dolan &amp; J. Steele (Eds.), <em>Research Methods in Sport and Exercise Science: An Open-Access Primer.</em> Society for Transparency, Openness and Replication in Kinesiology.</p><p>Everything runs in your browser. Inputs stay in this browser session; observation notes are saved only if you choose Download. The examples use realistic but invented numbers.</p><p class="chapter-note">Images are AI-generated illustrations for teaching, created with Gemini on 14–15 October 2026. They do not document actual studies or imply endorsement by any athlete, team, manufacturer or sporting organisation.</p></footer>
+<footer class="credit"><p>Built to accompany Myers, T., Gallagher, I. J., &amp; Reading, J. <em>Understanding quantitative analysis in sport and exercise science: concepts, tools and approaches.</em> In E. Dolan &amp; J. Steele (Eds.), <em>Research Methods in Sport and Exercise Science: An Open-Access Primer.</em> Society for Transparency, Openness and Replication in Kinesiology.</p><p>Everything runs in your browser. Nothing you enter is saved or sent anywhere. The examples use realistic but invented numbers.</p></footer>
 </div>
 <script>
 /* Shared maths for the chapter apps. Plain JavaScript, no dependencies.
@@ -452,7 +450,7 @@ PS      = Φ(d / √2)       chance a random intervention athlete
     num.addEventListener('change', () => {
       let v = parseFloat(num.value);
       if (!Number.isFinite(v)) v = parseFloat(range.value);
-      v = clamp(v); range.value = v; num.value = range.value; onChange();
+      v = clamp(v); num.value = v; range.value = v; onChange();
     });
     num.value = range.value;
     return {
